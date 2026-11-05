@@ -901,6 +901,7 @@
                 <button type="button" onclick="selectSymptom(this, 'treatment17')" data-price="5500">LEDシングル80本</button>
                 <button type="button" onclick="selectSymptom(this, 'treatment18')" data-price="6500">LEDシングル120本</button>
                 <button type="button" onclick="selectSymptom(this, 'treatment19')" data-price="7500">LEDシングル160本</button>
+                <button type="button" onclick="selectSymptom(this, 'treatment20')" data-price="8500">LEDつけ放題(オフ込120分)</button>
             </div>
             <div class="labeltyuuou">
                 <span class="highlight-text">オプション</span>
@@ -1082,7 +1083,8 @@
             'ラッシュリフト&ブロウ': 100,
             'LEDシングル80本': 60,
             'LEDシングル120本': 75,
-            'LEDシングル160本': 90
+            'LEDシングル160本': 90,
+            'LEDつけ放題(オフ込120分)': 120
         };
 
         let selectedMenuTime = 0;
@@ -1107,7 +1109,8 @@ const treatmentHasRange = {
   treatment16: false,
   treatment17: false,
   treatment18: false,
-  treatment19: false
+  treatment19: false,
+  treatment20: false
 };
       
         // キャンセルポリシー 開閉トグル
@@ -1439,6 +1442,8 @@ if (treatmentId === 'treatment1') {
     treatmentText.innerHTML = `<div style="text-align: left;"><strong>所要時間：75分</strong><br>より持ちが良いエクステなので<br>持ちが悪い方や汗をかきやすい方にオススメです✨<br>※症状によりお時間が前後する場合がございます</div><div style="text-align: right;"><strong>料金：6,500円</strong></div>`;
 } else if (treatmentId === 'treatment19') {
     treatmentText.innerHTML = `<div style="text-align: left;"><strong>所要時間：90分</strong><br>より持ちが良いエクステなので<br>持ちが悪い方や汗をかきやすい方にオススメです✨<br>※症状によりお時間が前後する場合がございます</div><div style="text-align: right;"><strong>料金：7,500円</strong></div>`;
+} else if (treatmentId === 'treatment20') {
+    treatmentText.innerHTML = `<div style="text-align: left;"><strong>所要時間：120分</strong><br>より持ちが良いエクステのつけ放題メニュー<br>オフ込みで最大120分となります。<br>(オフ時間＋付け放題時間＝120分)<br>※症状によりお時間が前後する場合がございます</div><div style="text-align: right;"><strong>料金：8,500円</strong></div>`;
 }
 
             // `treatment-text` を選択されたボタンの直後に移動
