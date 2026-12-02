@@ -256,7 +256,7 @@
 }
 
 .visit-buttons button {
-    flex: 0 0 calc(50% - 5px); /* 2列にする（隙間を考慮） */
+    flex: 0 0 100%; /* 1行に1つずつ表示 */
     padding: 10px;
     border: 1px solid #2e2e2e;
     border-radius: 4px;
@@ -868,10 +868,11 @@
 
         <div class="label">オフの有無<span class="required">必須</span></div>
         <div class="visit-buttons">
-            <button type="button" id="firstVisit" onclick="selectVisit(this)">新規他店オフ</button>
-            <button type="button" id="repeatVisit" onclick="selectVisit(this)">再来当店オフ</button>
-            <button type="button" id="sanVisit" onclick="selectVisit(this)">当店オフのみ</button>
-            <button type="button" id="yonVisit" onclick="selectVisit(this)">他店オフのみ</button>
+            <button type="button" id="firstVisit" onclick="selectVisit(this)">新規他店オフ：500円</button>
+            <button type="button" id="repeatOtherVisit" onclick="selectVisit(this)">再来他店オフ：1000円</button>
+            <button type="button" id="repeatVisit" onclick="selectVisit(this)">再来当店オフ：無料</button>
+            <button type="button" id="sanVisit" onclick="selectVisit(this)">当店オフのみ：1000円</button>
+            <button type="button" id="yonVisit" onclick="selectVisit(this)">他店オフのみ：2000円</button>
             <button type="button" id="goVisit" onclick="selectVisit(this)">オフ無し</button>
         </div>
 
@@ -881,6 +882,7 @@
             <button type="button" onclick="showMenu('male')">まつエク</button>
             <button type="button" onclick="showMenu('female')">ラッシュリフト</button>
             <button type="button" onclick="showMenu('whitening')">ブロウ</button>
+            <button type="button" onclick="showMenu('linelimited')">LINE限定メニュー</button>
         </div>
 
         <div id="treatment-text" style="display: none; margin-bottom: 10px;"></div>
@@ -894,14 +896,12 @@
                 <button type="button" onclick="selectSymptom(this, 'treatment2')" data-price="5000">シングル140本</button>
                 <button type="button" onclick="selectSymptom(this, 'treatment3')" data-price="4500">シングル100本</button>
                 <button type="button" onclick="selectSymptom(this, 'treatment4')" data-price="3700">シングル60本</button>
-                <button type="button" onclick="selectSymptom(this, 'treatment5')" data-price="8000">中顔面短縮160本上下振り分けOK</button>
                 <button type="button" onclick="selectSymptom(this, 'treatment6')" data-price="6500">ボリュームラッシュ3D</button>
                 <button type="button" onclick="selectSymptom(this, 'treatment7')" data-price="7500">ボリュームラッシュ5D</button>
                 <button type="button" onclick="selectSymptom(this, 'treatment8')" data-price="12000">アンドヘルシー</button>
                 <button type="button" onclick="selectSymptom(this, 'treatment17')" data-price="5500">LEDシングル80本</button>
                 <button type="button" onclick="selectSymptom(this, 'treatment18')" data-price="6500">LEDシングル120本</button>
                 <button type="button" onclick="selectSymptom(this, 'treatment19')" data-price="7500">LEDシングル160本</button>
-                <button type="button" onclick="selectSymptom(this, 'treatment20')" data-price="8500">LEDつけ放題(オフ込120分)</button>
             </div>
             <div class="labeltyuuou">
                 <span class="highlight-text">オプション</span>
@@ -939,6 +939,23 @@
                 <button type="button" onclick="selectSymptom(this, 'treatment14')" data-price="6500">パリジェンヌブローリフト</button>
                 <button type="button" onclick="selectSymptom(this, 'treatment15')" data-price="6600">インプット</button>
                 <button type="button" onclick="selectSymptom(this, 'treatment16')" data-price="13000">ラッシュリフト&ブロウ</button>
+            </div>
+        </div>
+
+        <div id="linelimited" class="menu-section">
+            <div class="labeltyuuou">
+                <span class="highlight-text">◆LINE限定メニュー◆</span>
+            </div>
+            <div class="symptoms">
+                <button type="button" onclick="selectSymptom(this, 'treatment5')" data-price="7000">中顔面短縮160本上下振り分けOK</button>
+                <button type="button" onclick="selectSymptom(this, 'treatment20')" data-price="8500">LEDつけ放題(オフ込120分)</button>
+            </div>
+            <div class="labeltyuuou">
+                <span class="highlight-text">オプション</span>
+            </div>
+            <div class="irradiations">
+                <button type="button" id="firstirradiations" onclick="selectirradiations(this)"
+                    data-price="700">アイシャンプー</button>
             </div>
         </div>
 
@@ -1049,10 +1066,11 @@
 
         // 訪問回数ごとの時間設定 (例：初めて=20分、2回目以降=15分)
         let visitTimes = {
-            '新規他店オフ': 15,
-            '再来当店オフ': 15,
-            '当店オフのみ': 15,
-            '他店オフのみ': 15
+            '新規他店オフ：500円': 15,
+            '再来他店オフ：1000円': 15,
+            '再来当店オフ：無料': 15,
+            '当店オフのみ：1000円': 15,
+            '他店オフのみ：2000円': 15
         };
 
         let selectedVisitTime = 0; // 訪問回数で選択された時間
@@ -1207,8 +1225,15 @@ const treatmentHasRange = {
             localStorage.setItem('selectedIrradiations', JSON.stringify([]));
 
             // ✅ メニュー表示
-            if (savedMenu) {
-                showMenu(savedMenu);
+            // 前回のメニューが別のコースへ移動している場合は、移動先のコースを表示する
+            let menuToShow = savedMenu;
+            if (savedSymptoms.length > 0) {
+                const savedButton = document.querySelector(`button[onclick*="selectSymptom"][onclick*="'${savedSymptoms[0]}'"]`);
+                const savedSection = savedButton ? savedButton.closest('.menu-section') : null;
+                if (savedSection) menuToShow = savedSection.id;
+            }
+            if (menuToShow) {
+                showMenu(menuToShow);
             }
 
             // ✅ メニュー再選択
@@ -1295,7 +1320,7 @@ const treatmentHasRange = {
         <hr>
         <div class="info-row">
             <p>${selectedSymptomText}</p>
-            <button class="edit-button" onclick="scrollToElement('male'); scrollToElement('female'); scrollToElement('whitening');">修正</button>
+            <button class="edit-button" onclick="scrollToElement('male'); scrollToElement('female'); scrollToElement('whitening'); scrollToElement('linelimited');">修正</button>
         </div>
         <hr>
         <div class="info-row">
@@ -1413,7 +1438,7 @@ if (treatmentId === 'treatment1') {
 } else if (treatmentId === 'treatment4') {
     treatmentText.innerHTML = `<div style="text-align: left;"><strong>所要時間：30分</strong><br>※症状によりお時間が前後する場合がございます</div><div style="text-align: right;"><strong>通常料金：3,700円</strong></div>`;
 } else if (treatmentId === 'treatment5') {
-    treatmentText.innerHTML = `<div style="text-align: left;"><strong>所要時間：90分</strong><br>※症状によりお時間が前後する場合がございます</div><div style="text-align: right;"><strong>通常料金：8,000円</strong></div>`;
+    treatmentText.innerHTML = `<div style="text-align: left;"><strong>所要時間：90分</strong><br>※症状によりお時間が前後する場合がございます</div><div style="text-align: right;"><strong>LINE限定料金：7,000円</strong></div>`;
 } else if (treatmentId === 'treatment6') {
     treatmentText.innerHTML = `<div style="text-align: left;"><strong>所要時間：90分</strong><br>※症状によりお時間が前後する場合がございます</div><div style="text-align: right;"><strong>通常料金：6,500円〜</strong></div>`;
 } else if (treatmentId === 'treatment7') {
@@ -1536,6 +1561,7 @@ function selectVisit(element) {
 
     // 全ボタンの選択解除
     document.getElementById('firstVisit').classList.remove('active');
+    document.getElementById('repeatOtherVisit').classList.remove('active');
     document.getElementById('repeatVisit').classList.remove('active');
     document.getElementById('sanVisit').classList.remove('active');
     document.getElementById('yonVisit').classList.remove('active');
